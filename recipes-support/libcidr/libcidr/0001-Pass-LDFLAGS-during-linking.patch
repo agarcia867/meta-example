@@ -1,0 +1,34 @@
+From: Yocto Build <yocto@build.local>
+Subject: [PATCH] Pass LDFLAGS during linking
+
+Add LDFLAGS to shared library and program linking commands to ensure
+proper linker flags (like --hash-style=gnu) are passed through.
+
+Upstream-Status: Pending
+Signed-off-by: Yocto Build <yocto@build.local>
+---
+ src/GNUmakefile.inc | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/GNUmakefile.inc b/src/GNUmakefile.inc
+index 1234567..abcdefg 100644
+--- a/src/GNUmakefile.inc
++++ b/src/GNUmakefile.inc
+@@ -49,7 +49,7 @@ def: all
+ 
+ ${SHLIB_NAME}: ${SO_FILES}
+ 	@echo Linking ${SHLIB_NAME}...
+-	${CC} -shared -Wl,-x -o ${@} -Wl,-soname,${SHLIB_NAME} \
++	${CC} ${LDFLAGS} -shared -Wl,-x -o ${@} -Wl,-soname,${SHLIB_NAME} \
+ 			`${LORDER} ${SO_FILES} | ${TSORT}`
+ 	${LN} -sf ${SHLIB_NAME} ${SHLIB_LINK}
+ 
+@@ -81,7 +81,7 @@ CLEAN_FILES = ${O_FILES} ${PROGNAME} *core .depend
+ all build: ${PROGNAME}
+ 
+ ${PROGNAME}: ${O_FILES} ${LCIDR}
+-	${CC} ${L_FLAGS} -o ${@} ${O_FILES} -lcidr
++	${CC} ${LDFLAGS} ${L_FLAGS} -o ${@} ${O_FILES} -lcidr
+ 
+ ${LCIDR}:
+ 	(cd ../.. && make)
